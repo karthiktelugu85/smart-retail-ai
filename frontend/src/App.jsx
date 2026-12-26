@@ -1152,7 +1152,9 @@ function App() {
                     })
                   }}
                 >
-                  {category.image}
+                  <span className="category-icon" aria-hidden="true">
+                    {category.image}
+                  </span>
                   <p>{category.name}</p>
                 </button>
               ))}
