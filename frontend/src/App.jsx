@@ -163,7 +163,7 @@ function App() {
             }
 
       const response = await fetch(
-        `http://localhost:5000/api/auth/${endpoint}`,
+        `https://smart-retail-ai-bbgv.onrender.com/api/auth/${endpoint}`,
         {
           method: 'POST',
           headers: {
@@ -567,15 +567,15 @@ function App() {
   ).size
 
   return (
-    <div className="app sr-app">
+    <div className="app">
 
       {/* Navigation */}
-      <nav className="navbar sr-navbar">
-        <h2 className="logo sr-logo">
+      <nav className="navbar">
+        <h2 className="logo">
           Smart<span>Retail</span> AI
         </h2>
 
-        <div className="nav-links sr-nav-links">
+        <div className="nav-links">
           <button
             className={view === 'customer' ? 'nav-tab active' : 'nav-tab'}
             onClick={() => {
@@ -601,7 +601,7 @@ function App() {
           <a href="#about">About</a>
         </div>
 
-        <div className="nav-buttons sr-nav-actions">
+        <div className="nav-buttons">
           {user && token ? (
             <>
               <span className="owner-welcome">
@@ -632,8 +632,8 @@ function App() {
       {view === 'owner' && (!user || !token) ? (
 
         /* SHOP OWNER AUTHENTICATION */
-        <section className="owner-dashboard auth-section sr-auth-page">
-          <div className="auth-card sr-auth-card">
+        <section className="owner-dashboard auth-section">
+          <div className="auth-card">
             <h1>
               {authMode === 'login'
                 ? 'Shop Owner Login'
@@ -718,14 +718,14 @@ function App() {
       ) : view === 'owner' ? (
 
         /* SHOP OWNER DASHBOARD */
-        <section className="owner-dashboard sr-owner-page">
+        <section className="owner-dashboard">
           <h1>Shop Owner Dashboard</h1>
 
           <p>
             Manage your shop offers and monitor your listings.
           </p>
 
-          <div className="dashboard-stats sr-stat-grid">
+          <div className="dashboard-stats">
             <div className="dashboard-card">
               <h3>Total Offers</h3>
               <h1>{totalOffers}</h1>
@@ -751,8 +751,8 @@ function App() {
             </div>
           </div>
 
-          <div className="dashboard-management sr-management-panel">
-            <div className="dashboard-heading sr-section-heading">
+          <div className="dashboard-management">
+            <div className="dashboard-heading">
               <h2>Manage Your Offers</h2>
 
               <button className="signup-btn" onClick={handleAdd}>
@@ -769,7 +769,7 @@ function App() {
             )}
 
             {formOpen && (
-              <form className="edit-form sr-offer-form" onSubmit={handleSubmit}>
+              <form className="edit-form" onSubmit={handleSubmit}>
                 <h2>
                   {editingId ? 'Edit Offer' : 'Create New Offer'}
                 </h2>
@@ -915,7 +915,7 @@ function App() {
       ) : selectedOffer ? (
 
         /* SELECTED OFFER DETAILS */
-        <section className="offer-details-page sr-details-page">
+        <section className="offer-details-page">
           <button
             type="button"
             className="signup-btn"
@@ -1128,7 +1128,7 @@ function App() {
             </div>
           </section>
 
-          <section className="categories sr-categories">
+          <section className="categories">
             <div className="section-heading">
               <div>
                 <p className="section-kicker">BROWSE YOUR WAY</p>
@@ -1152,14 +1152,14 @@ function App() {
                     })
                   }}
                 >
-                  <span className="category-icon" aria-hidden="true">{category.image}</span>
+                  {category.image}
                   <p>{category.name}</p>
                 </button>
               ))}
             </div>
           </section>
 
-          <section className="customer-preferences-section sr-preferences">
+          <section className="customer-preferences-section">
             <div className="section-heading">
               <div>
                 <p className="section-kicker">MAKE IT PERSONAL</p>
@@ -1194,7 +1194,7 @@ function App() {
             </p>
           </section>
 
-          <section className="recommendations-section sr-recommendations">
+          <section className="recommendations-section">
             <div className="section-heading">
               <div>
                 <p className="section-kicker">PERSONALIZED FOR YOU</p>
@@ -1368,7 +1368,7 @@ function App() {
         </>
       )}
 
-      <footer id="about" className="sr-footer">
+      <footer id="about">
         <h2>Smart Retail AI</h2>
         <p>
           Discover nearby shops. Find better deals. Save more.

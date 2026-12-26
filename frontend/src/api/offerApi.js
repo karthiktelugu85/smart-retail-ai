@@ -1,7 +1,6 @@
-
 import axios from 'axios'
 
-const API_URL = 'http://localhost:5000/api/offers'
+const API_URL = 'https://smart-retail-ai-bbgv.onrender.com/api/offers'
 
 const offerAPI = axios.create({
   baseURL: API_URL
