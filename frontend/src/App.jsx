@@ -82,6 +82,10 @@ function App() {
   const [authLoading, setAuthLoading] = useState(false)
   const [authError, setAuthError] = useState('')
   const [authMessage, setAuthMessage] = useState('')
+  const [authStep, setAuthStep] = useState('login')
+  const [resetOtp, setResetOtp] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmNewPassword, setConfirmNewPassword] = useState('')
 
   const categories = [
     { name: 'Fashion', image: '👕' },
@@ -203,6 +207,100 @@ function App() {
     } catch (err) {
       console.error(err)
       setAuthError(err.message || 'Unable to connect to the server.')
+    } finally {
+      setAuthLoading(false)
+    }
+  }
+
+
+  // Request a password reset OTP by email
+  const handleForgotPassword = async (e) => {
+    e.preventDefault()
+    setAuthError('')
+    setAuthMessage('')
+
+    if (!authEmail.trim()) {
+      setAuthError('Please enter your registered email address.')
+      return
+    }
+
+    try {
+      setAuthLoading(true)
+      const response = await fetch(
+        'https://smart-retail-ai-bbgv.onrender.com/api/auth/forgot-password',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: authEmail.trim().toLowerCase()
+          })
+        }
+      )
+
+      const data = await response.json()
+      if (!response.ok) {
+        throw new Error(data.message || 'Unable to send OTP.')
+      }
+
+      setAuthStep('reset')
+      setAuthMessage(data.message || 'If an account exists for this email, an OTP has been sent.')
+    } catch (err) {
+      setAuthError(err.message || 'Unable to send OTP. Please try again.')
+    } finally {
+      setAuthLoading(false)
+    }
+  }
+
+  // Verify the OTP and save the new password
+  const handleResetPassword = async (e) => {
+    e.preventDefault()
+    setAuthError('')
+    setAuthMessage('')
+
+    if (!/^\d{6}$/.test(resetOtp)) {
+      setAuthError('Please enter the 6-digit OTP.')
+      return
+    }
+
+    if (newPassword.length < 8) {
+      setAuthError('Your new password must contain at least 8 characters.')
+      return
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      setAuthError('The passwords do not match.')
+      return
+    }
+
+    try {
+      setAuthLoading(true)
+      const response = await fetch(
+        'https://smart-retail-ai-bbgv.onrender.com/api/auth/reset-password',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: authEmail.trim().toLowerCase(),
+            otp: resetOtp,
+            newPassword
+          })
+        }
+      )
+
+      const data = await response.json()
+      if (!response.ok) {
+        throw new Error(data.message || 'Unable to reset password.')
+      }
+
+      setAuthStep('login')
+      setAuthMode('login')
+      setResetOtp('')
+      setNewPassword('')
+      setConfirmNewPassword('')
+      setAuthPassword('')
+      setAuthMessage('Password reset successful. Please log in with your new password.')
+    } catch (err) {
+      setAuthError(err.message || 'Unable to reset password. Please try again.')
     } finally {
       setAuthLoading(false)
     }
@@ -654,64 +752,174 @@ function App() {
               <p className="error-message">{authError}</p>
             )}
 
-            <form
-              className="edit-form auth-form"
-              onSubmit={handleAuthSubmit}
-            >
-              {authMode === 'register' && (
-                <input
-                  type="text"
-                  placeholder="Full Name"
-                  value={authName}
-                  onChange={(e) => setAuthName(e.target.value)}
-                  required
-                />
-              )}
+            {authStep === 'forgot' ? (
+              <>
+                <form className="edit-form auth-form" onSubmit={handleForgotPassword}>
+                  <input
+                    type="email"
+                    placeholder="Registered email address"
+                    value={authEmail}
+                    onChange={(e) => setAuthEmail(e.target.value)}
+                    required
+                  />
+                  <button type="submit" disabled={authLoading}>
+                    {authLoading ? 'Sending OTP...' : 'Send OTP'}
+                  </button>
+                </form>
+                <p className="auth-switch">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthStep('login')
+                      setAuthError('')
+                      setAuthMessage('')
+                    }}
+                  >
+                    Back to Login
+                  </button>
+                </p>
+              </>
+            ) : authStep === 'reset' ? (
+              <>
+                <form className="edit-form auth-form" onSubmit={handleResetPassword}>
+                  <input
+                    type="email"
+                    value={authEmail}
+                    readOnly
+                    aria-label="Registered email address"
+                  />
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    placeholder="Enter 6-digit OTP"
+                    value={resetOtp}
+                    onChange={(e) => setResetOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    maxLength="6"
+                    required
+                  />
+                  <input
+                    type="password"
+                    placeholder="New password (minimum 8 characters)"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    minLength="8"
+                    required
+                  />
+                  <input
+                    type="password"
+                    placeholder="Confirm new password"
+                    value={confirmNewPassword}
+                    onChange={(e) => setConfirmNewPassword(e.target.value)}
+                    minLength="8"
+                    required
+                  />
+                  <button type="submit" disabled={authLoading}>
+                    {authLoading ? 'Updating password...' : 'Reset Password'}
+                  </button>
+                </form>
+                <p className="auth-switch">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthStep('forgot')
+                      setResetOtp('')
+                      setAuthError('')
+                      setAuthMessage('')
+                    }}
+                  >
+                    Request a new OTP
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthStep('login')
+                      setResetOtp('')
+                      setNewPassword('')
+                      setConfirmNewPassword('')
+                      setAuthError('')
+                      setAuthMessage('')
+                    }}
+                  >
+                    Back to Login
+                  </button>
+                </p>
+              </>
+            ) : (
+              <>
+                <form
+                  className="edit-form auth-form"
+                  onSubmit={handleAuthSubmit}
+                >
+                  {authMode === 'register' && (
+                    <input
+                      type="text"
+                      placeholder="Full Name"
+                      value={authName}
+                      onChange={(e) => setAuthName(e.target.value)}
+                      required
+                    />
+                  )}
 
-              <input
-                type="email"
-                placeholder="Email Address"
-                value={authEmail}
-                onChange={(e) => setAuthEmail(e.target.value)}
-                required
-              />
+                  <input
+                    type="email"
+                    placeholder="Email Address"
+                    value={authEmail}
+                    onChange={(e) => setAuthEmail(e.target.value)}
+                    required
+                  />
 
-              <input
-                type="password"
-                placeholder="Password (minimum 8 characters)"
-                value={authPassword}
-                onChange={(e) => setAuthPassword(e.target.value)}
-                minLength="8"
-                required
-              />
+                  <input
+                    type="password"
+                    placeholder="Password (minimum 8 characters)"
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    minLength="8"
+                    required
+                  />
 
-              <button type="submit" disabled={authLoading}>
-                {authLoading
-                  ? 'Please wait...'
-                  : authMode === 'login'
-                    ? 'Login'
-                    : 'Register'}
-              </button>
-            </form>
+                  <button type="submit" disabled={authLoading}>
+                    {authLoading
+                      ? 'Please wait...'
+                      : authMode === 'login'
+                        ? 'Login'
+                        : 'Register'}
+                  </button>
+                </form>
 
-            <p className="auth-switch">
-              {authMode === 'login'
-                ? "Don't have an account?"
-                : 'Already have an account?'}
+                {authMode === 'login' && (
+                  <p className="forgot-password-link">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthStep('forgot')
+                        setAuthError('')
+                        setAuthMessage('')
+                      }}
+                    >
+                      Forgot Password?
+                    </button>
+                  </p>
+                )}
 
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode(
-                    authMode === 'login' ? 'register' : 'login'
-                  )
-                  setAuthError('')
-                  setAuthMessage('')
-                }}
-              >
-                {authMode === 'login' ? ' Register' : ' Login'}
-              </button>
-            </p>
+                <p className="auth-switch">
+                  {authMode === 'login'
+                    ? "Don't have an account?"
+                    : 'Already have an account?'}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode(authMode === 'login' ? 'register' : 'login')
+                      setAuthError('')
+                      setAuthMessage('')
+                    }}
+                  >
+                    {authMode === 'login' ? ' Register' : ' Login'}
+                  </button>
+                </p>
+              </>
+            )}
           </div>
         </section>
 

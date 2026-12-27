@@ -23,6 +23,25 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ['shopOwner'],
       default: 'shopOwner'
+    },
+
+    // Forgot password OTP details
+    resetOtpHash: {
+      type: String,
+      select: false
+    },
+    resetOtpExpiresAt: {
+      type: Date,
+      select: false
+    },
+    resetOtpAttempts: {
+      type: Number,
+      default: 0,
+      select: false
+    },
+    resetOtpRequestedAt: {
+      type: Date,
+      select: false
     }
   },
   { timestamps: true }
